@@ -63,4 +63,6 @@ export type RemoteSettings = {
   verificationCodeMaxTrials: number
   /** The codes a single step-up token can send, the first one included. */
   stepUpTokenMaxUses: number
+  /** The days a device stays trusted after the user ticks "Trust this device". */
+  trustedDeviceLifetime: number
 }

@@ -45,6 +45,7 @@ export function createDefaultTestClient(remoteSettings: Partial<RemoteSettings> 
     verificationCodeLength: 6,
     verificationCodeMaxTrials: 3,
     stepUpTokenMaxUses: 3,
+    trustedDeviceLifetime: 90,
     ...remoteSettings
   }
 
