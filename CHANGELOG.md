@@ -7,6 +7,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- TOTP (authenticator app) as an MFA credential: `startMfaTotpRegistration`, `verifyMfaTotpRegistration`, `removeMfaTotp`
+
+### Changed
+- `listMfaCredentials` can return a `TotpCredential`. `MFA.Credential` and `MFA.CredentialType` now include it, and
+  `MFA.isTotpCredential` identifies it.
+
 ### Fixed
 - The `Provider` type of `RemoteSettings.customProviders` now matches what the API returns: `btnBackgroundColor`,
   `btnBorderColor` and `btnTextColor` are optional, `scope` is added, and `buttonLabel` is removed, since the API never

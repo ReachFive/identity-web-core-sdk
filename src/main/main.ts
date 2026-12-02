@@ -10,14 +10,18 @@ import type {
   ListTrustedDevicesResponse,
   RemoveMfaEmailParams,
   RemoveMfaPhoneNumberParams,
+  RemoveMfaTotpParams,
   StartMfaEmailRegistrationParams,
   StartMfaEmailRegistrationResponse,
   StartMfaPhoneNumberRegistrationParams,
   StartMfaPhoneNumberRegistrationResponse,
+  StartMfaTotpRegistrationParams,
+  StartMfaTotpRegistrationResponse,
   StepUpParams,
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
-  VerifyMfaPhoneNumberRegistrationParams
+  VerifyMfaPhoneNumberRegistrationParams,
+  VerifyMfaTotpRegistrationParams
 } from './mfaClient'
 import MfaClient from './mfaClient'
 import type {
@@ -71,6 +75,7 @@ import type {
 } from './webAuthnService'
 import CredentialsResponse = MFA.CredentialsResponse
 import StepUpResponse = MFA.StepUpResponse
+import TotpCredential = MFA.TotpCredential
 
 export { AuthOptions } from './authOptions'
 export { ApiClientConfig, Config } from './config'
@@ -97,14 +102,18 @@ export type {
   ListTrustedDevicesResponse,
   RemoveMfaEmailParams,
   RemoveMfaPhoneNumberParams,
+  RemoveMfaTotpParams,
   StartMfaEmailRegistrationParams,
   StartMfaEmailRegistrationResponse,
   StartMfaPhoneNumberRegistrationParams,
   StartMfaPhoneNumberRegistrationResponse,
+  StartMfaTotpRegistrationParams,
+  StartMfaTotpRegistrationResponse,
   StepUpParams,
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
-  VerifyMfaPhoneNumberRegistrationParams
+  VerifyMfaPhoneNumberRegistrationParams,
+  VerifyMfaTotpRegistrationParams
 } from './mfaClient'
 export type { WithPkceParams } from './pkceService'
 export type {
@@ -153,6 +162,7 @@ export type Client = {
   remoteSettings: Promise<RemoteSettings>
   removeMfaEmail: (params: RemoveMfaEmailParams) => Promise<void>
   removeMfaPhoneNumber: (params: RemoveMfaPhoneNumberParams) => Promise<void>
+  removeMfaTotp: (params: RemoveMfaTotpParams) => Promise<void>
   removeSessionDevice: (params: RemoveSessionDeviceParams) => Promise<void>
   removeTrustedDevice: (params: DeleteTrustedDeviceParams) => Promise<void>
   removeWebAuthnDevice: (accessToken: string, deviceId: string) => Promise<void>
@@ -167,6 +177,7 @@ export type Client = {
   startMfaPhoneNumberRegistration: (
     params: StartMfaPhoneNumberRegistrationParams
   ) => Promise<StartMfaPhoneNumberRegistrationResponse>
+  startMfaTotpRegistration: (params: StartMfaTotpRegistrationParams) => Promise<StartMfaTotpRegistrationResponse>
   startPasswordless: (
     params: PasswordlessParams,
     options?: Omit<WithPkceParams<AuthOptions>, 'useWebMessage'>
@@ -180,6 +191,7 @@ export type Client = {
   verifyMfaEmailRegistration: (params: VerifyMfaEmailRegistrationParams) => Promise<void>
   verifyMfaPasswordless: (params: VerifyMfaPasswordlessParams) => Promise<AuthResult>
   verifyMfaPhoneNumberRegistration: (params: VerifyMfaPhoneNumberRegistrationParams) => Promise<void>
+  verifyMfaTotpRegistration: (params: VerifyMfaTotpRegistrationParams) => Promise<TotpCredential>
   verifyPasswordless: (params: VerifyPasswordlessParams, options?: AuthOptions) => Promise<AuthResult | void>
   verifyPhoneNumber: (params: VerifyPhoneNumberParams) => Promise<void>
 }
@@ -388,6 +400,10 @@ export function createClient(creationConfig: Config): Client {
     return apiClients.then((clients) => clients.mfa.removeMfaPhoneNumber(params))
   }
 
+  function removeMfaTotp(params: RemoveMfaTotpParams) {
+    return apiClients.then((clients) => clients.mfa.removeMfaTotp(params))
+  }
+
   function removeSessionDevice(params: RemoveSessionDeviceParams) {
     return apiClients.then((clients) => clients.profile.removeSessionDevice(params))
   }
@@ -448,6 +464,10 @@ export function createClient(creationConfig: Config): Client {
     return apiClients.then((clients) => clients.mfa.startMfaPhoneNumberRegistration(params))
   }
 
+  function startMfaTotpRegistration(params: StartMfaTotpRegistrationParams) {
+    return apiClients.then((clients) => clients.mfa.startMfaTotpRegistration(params))
+  }
+
   function startPasswordless(params: PasswordlessParams, options: WithPkceParams<AuthOptions> = {}) {
     return apiClients.then((clients) => clients.oAuth.startPasswordless(params, options))
   }
@@ -488,6 +508,10 @@ export function createClient(creationConfig: Config): Client {
     return apiClients.then((clients) => clients.mfa.verifyMfaPhoneNumberRegistration(params))
   }
 
+  function verifyMfaTotpRegistration(params: VerifyMfaTotpRegistrationParams) {
+    return apiClients.then((clients) => clients.mfa.verifyMfaTotpRegistration(params))
+  }
+
   function verifyPasswordless(params: VerifyPasswordlessParams, auth?: AuthOptions) {
     return apiClients.then((clients) => clients.oAuth.verifyPasswordless(params, auth))
   }
@@ -525,6 +549,7 @@ export function createClient(creationConfig: Config): Client {
     remoteSettings,
     removeMfaEmail,
     removeMfaPhoneNumber,
+    removeMfaTotp,
     removeSessionDevice,
     removeTrustedDevice,
     removeWebAuthnDevice,
@@ -537,6 +562,7 @@ export function createClient(creationConfig: Config): Client {
     signupWithWebAuthn,
     startMfaEmailRegistration,
     startMfaPhoneNumberRegistration,
+    startMfaTotpRegistration,
     startPasswordless,
     unlink,
     updateEmail,
@@ -547,6 +573,7 @@ export function createClient(creationConfig: Config): Client {
     verifyMfaEmailRegistration,
     verifyMfaPasswordless,
     verifyMfaPhoneNumberRegistration,
+    verifyMfaTotpRegistration,
     verifyPasswordless,
     verifyPhoneNumber
   }
