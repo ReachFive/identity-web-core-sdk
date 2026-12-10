@@ -8,6 +8,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- `RemoteSettings` declares `mfaWebauthnEnabled`, `verificationCodeLength`, `verificationCodeMaxTrials`,
+  `stepUpTokenMaxUses` and `trustedDeviceLifetime`; code that builds a `RemoteSettings` object must set them.
 - TOTP (authenticator app) as an MFA credential: `startMfaTotpRegistration`, `verifyMfaTotpRegistration`, `removeMfaTotp`
 
 ### Changed
