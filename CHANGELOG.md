@@ -10,6 +10,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - `RemoteSettings` declares `mfaWebauthnEnabled`, `verificationCodeLength`, `verificationCodeMaxTrials`,
   `stepUpTokenMaxUses` and `trustedDeviceLifetime`; code that builds a `RemoteSettings` object must set them.
+- TOTP (authenticator app) as an MFA credential: `startMfaTotpRegistration`, `verifyMfaTotpRegistration`, `removeMfaTotp`
+
+### Changed
+- `listMfaCredentials` can return a `TotpCredential`. `MFA.Credential` and `MFA.CredentialType` now include it, and
+  `MFA.isTotpCredential` identifies it.
 
 ### Fixed
 - The `Provider` type of `RemoteSettings.customProviders` now matches what the API returns: `btnBackgroundColor`,
