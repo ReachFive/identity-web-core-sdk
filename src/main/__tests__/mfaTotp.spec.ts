@@ -66,7 +66,7 @@ describe('mfa totp', () => {
       friendly_name: totpCredential.friendlyName
     }
 
-    test('posts the verification code without trusting the device by default', async () => {
+    test('omits trustDevice when not set, which the API reads as false', async () => {
       const { client, domain } = createDefaultTestClient()
 
       // Given
@@ -81,7 +81,7 @@ describe('mfa totp', () => {
         headers: expect.objectContaining({
           ...headers.accessToken(accessToken)
         }),
-        body: JSON.stringify({ trust_device: false, verification_code: '123456' })
+        body: JSON.stringify({ verification_code: '123456' })
       })
       expect(response).toEqual(totpCredential)
     })

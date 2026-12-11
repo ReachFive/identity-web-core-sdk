@@ -20,6 +20,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The `Provider` type of `RemoteSettings.customProviders` now matches what the API returns: `btnBackgroundColor`,
   `btnBorderColor` and `btnTextColor` are optional, `scope` is added, and `buttonLabel` is removed, since the API never
   sends it.
+- `RemoteSettings.customProviders` and `addressFields` are required, and `pkceEnabled` is declared, since the API
+  always sends them; code that builds a `RemoteSettings` object must set them.
+
+### Removed
+- `ProfileAddress.isDefault`, replaced by `default`, the name the API uses.
+- `loginLink` from the `requestPasswordReset` and `requestAccountRecovery` parameters, which the API does not read.
+- `userId` from the `updatePassword` parameters, which the API does not read.
+- `persistent` from the `exchangeAuthorizationCodeWithPkce` parameters, which the API does not read.
+- `customIdentifier`, `profileURL`, `bio` and `liteOnly` from the `startPasswordless` `data`, which the API does not read.
 
 ## [1.43.0] - 2026-11-02
 

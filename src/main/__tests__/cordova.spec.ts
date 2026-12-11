@@ -25,6 +25,8 @@ export function apiClientAndEventManager(remoteSettings: Partial<RemoteSettings>
     config: {
       clientId,
       customFields: [],
+      addressFields: [],
+      customProviders: {},
       baseUrl,
       language: 'en',
       mfaEmailEnabled: false,
@@ -40,6 +42,7 @@ export function apiClientAndEventManager(remoteSettings: Partial<RemoteSettings>
       socialProviders: [],
       sso: false,
       pkceEnforced: false,
+      pkceEnabled: false,
       resourceBaseUrl: '',
       isPublic: true,
       webAuthn: false,
