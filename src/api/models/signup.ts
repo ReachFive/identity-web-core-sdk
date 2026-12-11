@@ -32,9 +32,14 @@ export type SignupProfileData = {
 
 export type SignupProfile = SignupProfileData & { password: string }
 
-/** Profile data for a user signing up through passwordless, on their first login. */
+/**
+ * Profile data for a user signing up through passwordless, on their first login. The identifier the flow sends the
+ * code to (`email` for a magic link, `phoneNumber` for an SMS) is ignored here; the other one is saved unverified.
+ */
 export type PasswordlessSignupData = Pick<
   SignupProfileData,
+  | 'email'
+  | 'phoneNumber'
   | 'givenName'
   | 'middleName'
   | 'familyName'

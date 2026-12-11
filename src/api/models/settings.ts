@@ -41,13 +41,13 @@ export type RemoteSettings = {
   countryCode?: string
   pkceEnforced: boolean
   isPublic: boolean
-  /** Whether PKCE is enabled for the client, even when not enforced. */
-  pkceEnabled?: boolean
+  /** Always the same value as `pkceEnforced`. */
+  pkceEnabled: boolean
   /** The client's default scope, when one is set. */
   scope?: string
   socialProviders: string[]
-  /** Keyed by the provider's configured name. Only when custom providers are configured. */
-  customProviders?: Record<string, Provider>
+  /** Keyed by the provider's configured name. Empty when no custom provider is configured. */
+  customProviders: Record<string, Provider>
   /** Only when the Google provider is configured. */
   googleClientId?: string
   /**
@@ -59,7 +59,7 @@ export type RemoteSettings = {
   consents?: Consent[]
   customFields: CustomField[]
   /** Custom fields defined on addresses rather than on the profile. */
-  addressFields?: CustomField[]
+  addressFields: CustomField[]
   resourceBaseUrl: string
   mfaSmsEnabled: boolean
   mfaEmailEnabled: boolean
