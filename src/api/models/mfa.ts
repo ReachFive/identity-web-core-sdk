@@ -24,9 +24,13 @@ export namespace MFA {
     return credential.type === 'webauthn'
   }
 
+  export function isTotpCredential(credential: Credential): credential is TotpCredential {
+    return credential.type === 'totp'
+  }
+
   export type CredentialType = Credential['type']
 
-  export type Credential = PhoneCredential | EmailCredential | PasskeyCredential
+  export type Credential = PhoneCredential | EmailCredential | PasskeyCredential | TotpCredential
 
   export type PhoneCredential = {
     type: 'sms'
@@ -47,6 +51,12 @@ export namespace MFA {
     id: string
     friendlyName: string
     createdAt: string
+  }
+
+  export type TotpCredential = {
+    type: 'totp'
+    createdAt: string
+    friendlyName: string
   }
 
   /** Requires the MFA feature and the `mfa` scope. */

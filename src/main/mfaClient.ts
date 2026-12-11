@@ -13,6 +13,7 @@ import StepUpResponse = MFA.StepUpResponse
 import PhoneCredential = MFA.PhoneCredential
 import { toQueryString } from '../utils/queryString'
 import { storeStepUpContext } from './stepUpContextService'
+import TotpCredential = MFA.TotpCredential
 
 export type RemoveMfaEmailParams = {
   accessToken: string
@@ -21,6 +22,10 @@ export type RemoveMfaEmailParams = {
 export type RemoveMfaPhoneNumberParams = {
   accessToken: string
   phoneNumber: string
+}
+
+export type RemoveMfaTotpParams = {
+  accessToken: string
 }
 
 export type StartMfaEmailRegistrationParams = {
@@ -47,6 +52,15 @@ export type StartMfaPhoneNumberRegistrationParams = {
 export type StartMfaPhoneNumberRegistrationResponse =
   { status: 'sms_sent' } | { status: 'enabled'; credential: PhoneCredential }
 
+export type StartMfaTotpRegistrationParams = {
+  accessToken: string
+}
+
+export type StartMfaTotpRegistrationResponse = {
+  totpAuthUri: string
+  secret: string
+}
+
 export type StepUpParams = {
   options?: WithPkceParams<AuthOptions>
   accessToken?: string
@@ -67,6 +81,12 @@ export type VerifyMfaPasswordlessParams = {
 }
 
 export type VerifyMfaPhoneNumberRegistrationParams = {
+  accessToken: string
+  verificationCode: string
+  trustDevice?: boolean
+}
+
+export type VerifyMfaTotpRegistrationParams = {
   accessToken: string
   verificationCode: string
   trustDevice?: boolean
@@ -97,6 +117,9 @@ export default class MfaClient {
   private phoneNumberCredentialVerifyUrl: string
   private stepUpUrl: string
   private trustedDeviceUrl: string
+  private totpCredentialUrl: string
+  private totpCredentialStartUrl: string
+  private totpCredentialVerifyUrl: string
 
   constructor(props: { config: ApiClientConfig; http: Http; oAuthClient: OAuthClient }) {
     this.http = props.http
@@ -112,6 +135,9 @@ export default class MfaClient {
     this.phoneNumberCredentialVerifyUrl = `${this.phoneNumberCredentialUrl}/verify`
     this.stepUpUrl = '/identity/v1/mfa/stepup'
     this.trustedDeviceUrl = '/identity/v1/mfa/trusteddevices'
+    this.totpCredentialUrl = `${this.credentialsUrl}/totp`
+    this.totpCredentialStartUrl = `${this.totpCredentialUrl}/start`
+    this.totpCredentialVerifyUrl = `${this.totpCredentialUrl}/verify`
   }
 
   getMfaStepUpToken(params: WithPkceParams<StepUpParams>): Promise<StepUpResponse> {
@@ -186,6 +212,31 @@ export default class MfaClient {
         trustDevice,
         action
       },
+      accessToken
+    })
+  }
+
+  startMfaTotpRegistration(params: StartMfaTotpRegistrationParams): Promise<StartMfaTotpRegistrationResponse> {
+    const { accessToken } = params
+    return this.http.post<StartMfaTotpRegistrationResponse>(this.totpCredentialStartUrl, {
+      accessToken
+    })
+  }
+
+  verifyMfaTotpRegistration(params: VerifyMfaTotpRegistrationParams): Promise<TotpCredential> {
+    const { accessToken, trustDevice, verificationCode } = params
+    return this.http.post<TotpCredential>(this.totpCredentialVerifyUrl, {
+      body: {
+        trustDevice,
+        verificationCode
+      },
+      accessToken
+    })
+  }
+
+  removeMfaTotp(params: RemoveMfaTotpParams): Promise<void> {
+    const { accessToken } = params
+    return this.http.delete<void>(this.totpCredentialUrl, {
       accessToken
     })
   }

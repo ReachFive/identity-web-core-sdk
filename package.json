@@ -1,6 +1,6 @@
 {
   "name": "@reachfive/identity-core",
-  "version": "1.42.0",
+  "version": "1.43.0",
   "description": "ReachFive Identity Web Core SDK",
   "license": "MIT",
   "repository": {
@@ -37,7 +37,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "smoke:umd": "node scripts/smoke-umd.cjs",
-    "smoke:package": "node scripts/smoke-package.mjs"
+    "smoke:package": "node scripts/smoke-package.mjs",
+    "test:scripts": "node --test 'scripts/*.test.mjs'"
   },
   "dependencies": {
     "@types/cordova-plugin-inappbrowser": "2.0.0",

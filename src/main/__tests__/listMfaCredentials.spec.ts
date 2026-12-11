@@ -58,4 +58,32 @@ describe('list mfa credentials', () => {
     const passkey = response.credentials.find(MFA.isPasskeyCredential)
     expect(passkey).toEqual(passkeyCredential)
   })
+
+  test('returns totp credentials, which only the totp guard matches', async () => {
+    const { client } = createDefaultTestClient()
+
+    const totpCredential: MFA.TotpCredential = {
+      type: 'totp',
+      createdAt: '2026-01-04T00:00:00.000Z',
+      friendlyName: 'My authenticator'
+    }
+
+    // Given
+    fetchMock.mockResponseOnce(
+      JSON.stringify({
+        credentials: [
+          { type: 'totp', created_at: totpCredential.createdAt, friendly_name: totpCredential.friendlyName }
+        ]
+      })
+    )
+
+    // When
+    const response = await client.listMfaCredentials(accessToken)
+
+    // Then
+    expect(response.credentials.filter(MFA.isTotpCredential)).toEqual([totpCredential])
+    expect(response.credentials.filter(MFA.isPhoneCredential)).toEqual([])
+    expect(response.credentials.filter(MFA.isEmailCredential)).toEqual([])
+    expect(response.credentials.filter(MFA.isPasskeyCredential)).toEqual([])
+  })
 })
