@@ -18,6 +18,7 @@ import type {
   StartMfaTotpRegistrationParams,
   StartMfaTotpRegistrationResponse,
   StepUpParams,
+  StepUpTotpParams,
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
   VerifyMfaPhoneNumberRegistrationParams,
@@ -114,6 +115,7 @@ export type {
   StartMfaTotpRegistrationParams,
   StartMfaTotpRegistrationResponse,
   StepUpParams,
+  StepUpTotpParams,
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
   VerifyMfaPhoneNumberRegistrationParams,
@@ -139,6 +141,7 @@ export type { ResetPasskeysParams } from './webAuthnClient'
 
 export type Client = {
   addNewWebAuthnDevice: (accessToken: string, friendlyName?: string) => Promise<void>
+  achieveStepUpWithTotp: (params: StepUpTotpParams) => Promise<AuthResult>
   achieveStepUpWithWebAuthn: (params: StepUpWithWebAuthnParams) => Promise<AuthResult>
   checkSession: (options?: WithPkceParams<AuthOptions>) => Promise<AuthResult>
   checkUrlFragment: (url?: string) => boolean
@@ -391,6 +394,10 @@ export function createClient(creationConfig: Config): Client {
     )
   }
 
+  function achieveStepUpWithTotp(params: StepUpTotpParams) {
+    return apiClients.then((clients) => clients.mfa.achieveStepUpWithTotp(params))
+  }
+
   function logout(params: LogoutParams = {}, revocationParams?: RevocationParams) {
     return apiClients.then((clients) => clients.oAuth.logout(params, revocationParams))
   }
@@ -555,6 +562,7 @@ export function createClient(creationConfig: Config): Client {
 
   return {
     addNewWebAuthnDevice,
+    achieveStepUpWithTotp,
     achieveStepUpWithWebAuthn,
     checkSession,
     checkUrlFragment,

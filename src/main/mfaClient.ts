@@ -12,7 +12,7 @@ import EmailCredential = MFA.EmailCredential
 import StepUpResponse = MFA.StepUpResponse
 import PhoneCredential = MFA.PhoneCredential
 import { toQueryString } from '../utils/queryString'
-import { storeStepUpContext } from './stepUpContextService'
+import { getStepUpContext, removeStepUpContext, storeStepUpContext } from './stepUpContextService'
 import TotpCredential = MFA.TotpCredential
 
 export type RemoveMfaEmailParams = {
@@ -100,6 +100,12 @@ export type ListTrustedDevicesResponse = {
   trustedDevices: TrustedDevice[]
 }
 
+export type StepUpTotpParams = {
+  stepUpToken: string
+  verificationCode: string
+  trustDevice?: boolean
+}
+
 /**
  * Identity Rest API Client
  */
@@ -120,6 +126,7 @@ export default class MfaClient {
   private totpCredentialUrl: string
   private totpCredentialStartUrl: string
   private totpCredentialVerifyUrl: string
+  private totpAchieveStepUpUrl: string
 
   constructor(props: { config: ApiClientConfig; http: Http; oAuthClient: OAuthClient }) {
     this.http = props.http
@@ -138,6 +145,7 @@ export default class MfaClient {
     this.totpCredentialUrl = `${this.credentialsUrl}/totp`
     this.totpCredentialStartUrl = `${this.totpCredentialUrl}/start`
     this.totpCredentialVerifyUrl = `${this.totpCredentialUrl}/verify`
+    this.totpAchieveStepUpUrl = '/identity/v1/totp/stepup/verify'
   }
 
   getMfaStepUpToken(params: WithPkceParams<StepUpParams>): Promise<StepUpResponse> {
@@ -221,6 +229,24 @@ export default class MfaClient {
     return this.http.post<StartMfaTotpRegistrationResponse>(this.totpCredentialStartUrl, {
       accessToken
     })
+  }
+
+  achieveStepUpWithTotp(params: StepUpTotpParams): Promise<AuthResult> {
+    const context = getStepUpContext(params.stepUpToken)
+    const url = `${this.config.baseUrl}${this.totpAchieveStepUpUrl}?${toQueryString(params)}`
+
+    if (context?.responseMode === 'web_message') {
+      return this.oAuthClient.getWebMessage(url, this.config.baseUrl, context.redirectUri).then((authResult) => {
+        removeStepUpContext(params.stepUpToken)
+        return authResult
+      })
+    } else {
+      removeStepUpContext(params.stepUpToken)
+      this.oAuthClient.releaseAuthorizationLock()
+      this.oAuthClient.releaseSessionLock()
+      window.location.assign(url)
+      return Promise.resolve({})
+    }
   }
 
   verifyMfaTotpRegistration(params: VerifyMfaTotpRegistrationParams): Promise<TotpCredential> {
