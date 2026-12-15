@@ -18,10 +18,10 @@ import type {
   StartMfaTotpRegistrationParams,
   StartMfaTotpRegistrationResponse,
   StepUpParams,
-  StepUpTotpParams,
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
   VerifyMfaPhoneNumberRegistrationParams,
+  VerifyMfaTotpParams,
   VerifyMfaTotpRegistrationParams
 } from './mfaClient'
 import MfaClient from './mfaClient'
@@ -115,10 +115,10 @@ export type {
   StartMfaTotpRegistrationParams,
   StartMfaTotpRegistrationResponse,
   StepUpParams,
-  StepUpTotpParams,
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
   VerifyMfaPhoneNumberRegistrationParams,
+  VerifyMfaTotpParams,
   VerifyMfaTotpRegistrationParams
 } from './mfaClient'
 export type { WithPkceParams } from './pkceService'
@@ -141,7 +141,6 @@ export type { ResetPasskeysParams } from './webAuthnClient'
 
 export type Client = {
   addNewWebAuthnDevice: (accessToken: string, friendlyName?: string) => Promise<void>
-  achieveStepUpWithTotp: (params: StepUpTotpParams) => Promise<AuthResult>
   achieveStepUpWithWebAuthn: (params: StepUpWithWebAuthnParams) => Promise<AuthResult>
   checkSession: (options?: WithPkceParams<AuthOptions>) => Promise<AuthResult>
   checkUrlFragment: (url?: string) => boolean
@@ -215,6 +214,7 @@ export type Client = {
   verifyMfaEmailRegistration: (params: VerifyMfaEmailRegistrationParams) => Promise<MFA.EmailCredential>
   verifyMfaPasswordless: (params: VerifyMfaPasswordlessParams) => Promise<AuthResult>
   verifyMfaPhoneNumberRegistration: (params: VerifyMfaPhoneNumberRegistrationParams) => Promise<MFA.PhoneCredential>
+  verifyMfaTotp: (params: VerifyMfaTotpParams) => Promise<AuthResult>
   verifyMfaTotpRegistration: (params: VerifyMfaTotpRegistrationParams) => Promise<TotpCredential>
   verifyPasswordless: (params: VerifyPasswordlessParams, options?: AuthOptions) => Promise<AuthResult | void>
   verifyPhoneNumber: (params: VerifyPhoneNumberParams) => Promise<void>
@@ -394,10 +394,6 @@ export function createClient(creationConfig: Config): Client {
     )
   }
 
-  function achieveStepUpWithTotp(params: StepUpTotpParams) {
-    return apiClients.then((clients) => clients.mfa.achieveStepUpWithTotp(params))
-  }
-
   function logout(params: LogoutParams = {}, revocationParams?: RevocationParams) {
     return apiClients.then((clients) => clients.oAuth.logout(params, revocationParams))
   }
@@ -548,6 +544,10 @@ export function createClient(creationConfig: Config): Client {
     return apiClients.then((clients) => clients.mfa.verifyMfaPhoneNumberRegistration(params))
   }
 
+  function verifyMfaTotp(params: VerifyMfaTotpParams) {
+    return apiClients.then((clients) => clients.mfa.verifyMfaTotp(params))
+  }
+
   function verifyMfaTotpRegistration(params: VerifyMfaTotpRegistrationParams) {
     return apiClients.then((clients) => clients.mfa.verifyMfaTotpRegistration(params))
   }
@@ -562,7 +562,6 @@ export function createClient(creationConfig: Config): Client {
 
   return {
     addNewWebAuthnDevice,
-    achieveStepUpWithTotp,
     achieveStepUpWithWebAuthn,
     checkSession,
     checkUrlFragment,
@@ -614,6 +613,7 @@ export function createClient(creationConfig: Config): Client {
     verifyMfaEmailRegistration,
     verifyMfaPasswordless,
     verifyMfaPhoneNumberRegistration,
+    verifyMfaTotp,
     verifyMfaTotpRegistration,
     verifyPasswordless,
     verifyPhoneNumber

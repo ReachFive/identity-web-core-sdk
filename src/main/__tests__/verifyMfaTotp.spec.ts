@@ -28,14 +28,14 @@ const expectAuthorizationFlowReleased = () => {
   expect(sessionStorage.getItem('session_state')).toBeNull()
 }
 
-describe('achieveStepUpWithTotp', () => {
+describe('verifyMfaTotp', () => {
   describe('in redirect mode', () => {
     test('navigates to the verification, so that the page follows the redirection', async () => {
       const { client, domain } = createDefaultTestClient()
 
-      await expect(
-        client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
-      ).resolves.toEqual({})
+      await expect(client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })).resolves.toEqual(
+        {}
+      )
 
       const url = lastAssignedUrl()
       expect(`${url.origin}${url.pathname}`).toBe(`https://${domain}/identity/v1/totp/stepup/verify`)
@@ -48,7 +48,7 @@ describe('achieveStepUpWithTotp', () => {
     test('forwards the trust device choice', async () => {
       const { client } = createDefaultTestClient()
 
-      await client.achieveStepUpWithTotp({
+      await client.verifyMfaTotp({
         stepUpToken: 'step-up-token',
         verificationCode: '123456',
         trustDevice: true
@@ -62,7 +62,7 @@ describe('achieveStepUpWithTotp', () => {
       storeStepUpContext('step-up-token', { redirectUri: 'https://example.com/callback' })
       lockAuthorizationFlow()
 
-      await client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
+      await client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
 
       expect(window.location.assign).toHaveBeenCalledTimes(1)
       expect(localStorage.getItem('stepup_context:step-up-token')).toBeNull()
@@ -96,9 +96,9 @@ describe('achieveStepUpWithTotp', () => {
       const { client, domain } = createDefaultTestClient({ isPublic: false })
       answerWithWebMessage(`https://${domain}`, { code: 'step-up-code' })
 
-      await expect(
-        client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
-      ).resolves.toEqual({ code: 'step-up-code' })
+      await expect(client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })).resolves.toEqual(
+        { code: 'step-up-code' }
+      )
 
       // The iframe navigates, not the page
       expect(window.location.assign).not.toHaveBeenCalled()
@@ -117,7 +117,7 @@ describe('achieveStepUpWithTotp', () => {
       answerWithWebMessage(`https://${domain}`, { code: 'step-up-code' })
       const tokenCall = fetchMock.mockResponseOnce(JSON.stringify({ access_token: 'access-token' }))
 
-      await client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
+      await client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
 
       expect(tokenCall).toHaveBeenLastCalledWith(
         `https://${domain}/oauth/token`,
@@ -132,7 +132,7 @@ describe('achieveStepUpWithTotp', () => {
       answerWithWebMessage(`https://${domain}`, { code: 'step-up-code' })
       lockAuthorizationFlow()
 
-      await client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
+      await client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
 
       expect(localStorage.getItem('stepup_context:step-up-token')).toBeNull()
       expectAuthorizationFlowReleased()
@@ -143,16 +143,17 @@ describe('achieveStepUpWithTotp', () => {
       answerWithWebMessage(`https://${domain}`, { error: 'invalid_grant', errorDescription: 'Invalid code' })
       lockAuthorizationFlow()
 
-      await expect(
-        client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '000000' })
-      ).rejects.toEqual({ error: 'invalid_grant', errorDescription: 'Invalid code' })
+      await expect(client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '000000' })).rejects.toEqual({
+        error: 'invalid_grant',
+        errorDescription: 'Invalid code'
+      })
       expect(localStorage.getItem('stepup_context:step-up-token')).not.toBeNull()
       expectAuthorizationFlowReleased()
 
       answerWithWebMessage(`https://${domain}`, { code: 'step-up-code' })
-      await expect(
-        client.achieveStepUpWithTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })
-      ).resolves.toEqual({ code: 'step-up-code' })
+      await expect(client.verifyMfaTotp({ stepUpToken: 'step-up-token', verificationCode: '123456' })).resolves.toEqual(
+        { code: 'step-up-code' }
+      )
       expect(window.location.assign).not.toHaveBeenCalled()
     })
   })

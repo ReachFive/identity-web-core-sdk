@@ -86,6 +86,12 @@ export type VerifyMfaPhoneNumberRegistrationParams = {
   trustDevice?: boolean
 }
 
+export type VerifyMfaTotpParams = {
+  stepUpToken: string
+  verificationCode: string
+  trustDevice?: boolean
+}
+
 export type VerifyMfaTotpRegistrationParams = {
   accessToken: string
   verificationCode: string
@@ -98,12 +104,6 @@ export type DeleteTrustedDeviceParams = {
 }
 export type ListTrustedDevicesResponse = {
   trustedDevices: TrustedDevice[]
-}
-
-export type StepUpTotpParams = {
-  stepUpToken: string
-  verificationCode: string
-  trustDevice?: boolean
 }
 
 /**
@@ -126,7 +126,7 @@ export default class MfaClient {
   private totpCredentialUrl: string
   private totpCredentialStartUrl: string
   private totpCredentialVerifyUrl: string
-  private totpAchieveStepUpUrl: string
+  private totpStepUpVerifyUrl: string
 
   constructor(props: { config: ApiClientConfig; http: Http; oAuthClient: OAuthClient }) {
     this.http = props.http
@@ -145,7 +145,7 @@ export default class MfaClient {
     this.totpCredentialUrl = `${this.credentialsUrl}/totp`
     this.totpCredentialStartUrl = `${this.totpCredentialUrl}/start`
     this.totpCredentialVerifyUrl = `${this.totpCredentialUrl}/verify`
-    this.totpAchieveStepUpUrl = '/identity/v1/totp/stepup/verify'
+    this.totpStepUpVerifyUrl = '/identity/v1/totp/stepup/verify'
   }
 
   getMfaStepUpToken(params: WithPkceParams<StepUpParams>): Promise<StepUpResponse> {
@@ -231,9 +231,9 @@ export default class MfaClient {
     })
   }
 
-  achieveStepUpWithTotp(params: StepUpTotpParams): Promise<AuthResult> {
+  verifyMfaTotp(params: VerifyMfaTotpParams): Promise<AuthResult> {
     const context = getStepUpContext(params.stepUpToken)
-    const url = `${this.config.baseUrl}${this.totpAchieveStepUpUrl}?${toQueryString(params)}`
+    const url = `${this.config.baseUrl}${this.totpStepUpVerifyUrl}?${toQueryString(params)}`
 
     if (context?.responseMode === 'web_message') {
       return this.oAuthClient.getWebMessage(url, this.config.baseUrl, context.redirectUri).then((authResult) => {
