@@ -21,6 +21,7 @@ import type {
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
   VerifyMfaPhoneNumberRegistrationParams,
+  VerifyMfaTotpParams,
   VerifyMfaTotpRegistrationParams
 } from './mfaClient'
 import MfaClient from './mfaClient'
@@ -117,6 +118,7 @@ export type {
   VerifyMfaEmailRegistrationParams,
   VerifyMfaPasswordlessParams,
   VerifyMfaPhoneNumberRegistrationParams,
+  VerifyMfaTotpParams,
   VerifyMfaTotpRegistrationParams
 } from './mfaClient'
 export type { WithPkceParams } from './pkceService'
@@ -212,6 +214,7 @@ export type Client = {
   verifyMfaEmailRegistration: (params: VerifyMfaEmailRegistrationParams) => Promise<MFA.EmailCredential>
   verifyMfaPasswordless: (params: VerifyMfaPasswordlessParams) => Promise<AuthResult>
   verifyMfaPhoneNumberRegistration: (params: VerifyMfaPhoneNumberRegistrationParams) => Promise<MFA.PhoneCredential>
+  verifyMfaTotp: (params: VerifyMfaTotpParams) => Promise<AuthResult>
   verifyMfaTotpRegistration: (params: VerifyMfaTotpRegistrationParams) => Promise<TotpCredential>
   verifyPasswordless: (params: VerifyPasswordlessParams, options?: AuthOptions) => Promise<AuthResult | void>
   verifyPhoneNumber: (params: VerifyPhoneNumberParams) => Promise<void>
@@ -541,6 +544,10 @@ export function createClient(creationConfig: Config): Client {
     return apiClients.then((clients) => clients.mfa.verifyMfaPhoneNumberRegistration(params))
   }
 
+  function verifyMfaTotp(params: VerifyMfaTotpParams) {
+    return apiClients.then((clients) => clients.mfa.verifyMfaTotp(params))
+  }
+
   function verifyMfaTotpRegistration(params: VerifyMfaTotpRegistrationParams) {
     return apiClients.then((clients) => clients.mfa.verifyMfaTotpRegistration(params))
   }
@@ -606,6 +613,7 @@ export function createClient(creationConfig: Config): Client {
     verifyMfaEmailRegistration,
     verifyMfaPasswordless,
     verifyMfaPhoneNumberRegistration,
+    verifyMfaTotp,
     verifyMfaTotpRegistration,
     verifyPasswordless,
     verifyPhoneNumber

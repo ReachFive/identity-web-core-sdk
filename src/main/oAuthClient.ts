@@ -564,7 +564,7 @@ export default class OAuthClient {
     return `${this.authorizeUrl}?${toQueryString(queryString)}`
   }
 
-  private getWebMessage(src: string, origin: string, redirectUri?: string): Promise<AuthResult> {
+  getWebMessage(src: string, origin: string, redirectUri?: string): Promise<AuthResult> {
     const iframe = this.createWebMessageIframe()
     iframe.setAttribute('src', src)
     return this.receiveWebMessage(iframe, origin, redirectUri, () => document.body.appendChild(iframe))
