@@ -1,15 +1,13 @@
-import type { CaptchaParams } from './captcha'
-import type { ApiClientConfig } from './config'
-import type { Http } from '../api/http/pipeline'
-import type { IdentityEventManager } from './identityEventManager'
+import type { ApiClient } from '../api/build'
 import type {
   EmailVerificationResponse,
   OpenIdUser,
   PhoneNumberVerificationResponse,
   Profile,
-  SessionDevice,
-  SessionDeviceListResponse
+  SessionDevice
 } from '../api/models'
+import type { CaptchaParams } from './captcha'
+import type { IdentityEventManager } from './identityEventManager'
 
 export type UpdateEmailParams = {
   accessToken: string
@@ -131,147 +129,85 @@ export type VerifyEmailParams = {
 }
 
 /**
- * Identity Rest API Client
+ * The profile methods of `createClient()`. Requests are made by the API layer; this keeps the shapes
+ * `createClient()` has always accepted and returned, and the `profile_updated` events.
  */
 export default class ProfileClient {
-  private config: ApiClientConfig
-  private http: Http
+  private api: ApiClient
   private eventManager: IdentityEventManager
 
-  private sendEmailVerificationUrl: string
-  private sendPhoneNumberVerificationUrl: string
-  private sessionDevicesUrl: string
-  private signupDataUrl: string
-  private unlinkUrl: string
-  private updateEmailUrl: string
-  private updatePasswordUrl: string
-  private updatePhoneNumberUrl: string
-  private updateProfileUrl: string
-  private userInfoUrl: string
-  private verifyPhoneNumberUrl: string
-  private verifyEmailUrl: string
-
-  constructor(props: { config: ApiClientConfig; http: Http; eventManager: IdentityEventManager }) {
-    this.config = props.config
-    this.http = props.http
+  constructor(props: { api: ApiClient; eventManager: IdentityEventManager }) {
+    this.api = props.api
     this.eventManager = props.eventManager
-
-    this.sendEmailVerificationUrl = '/identity/v1/send-email-verification'
-    this.sendPhoneNumberVerificationUrl = '/identity/v1/send-phone-number-verification'
-    this.sessionDevicesUrl = '/identity/v1/session-devices'
-    this.signupDataUrl = '/identity/v1/signup/data'
-    this.unlinkUrl = '/identity/v1/unlink'
-    this.updateEmailUrl = '/identity/v1/update-email'
-    this.updatePasswordUrl = '/identity/v1/update-password'
-    this.updatePhoneNumberUrl = '/identity/v1/update-phone-number'
-    this.updateProfileUrl = '/identity/v1/update-profile'
-    this.userInfoUrl = '/identity/v1/userinfo'
-    this.verifyPhoneNumberUrl = '/identity/v1/verify-phone-number'
-    this.verifyEmailUrl = '/identity/v1/verify-email'
   }
 
   listSessionDevices(accessToken: string): Promise<SessionDevice[]> {
-    return this.http
-      .get<SessionDeviceListResponse>(this.sessionDevicesUrl, { accessToken })
-      .then((res) => res.sessionDevices)
+    return this.api.sessionDevices.list({ accessToken }).then((res) => res.sessionDevices)
   }
 
-  removeSessionDevice(params: RemoveSessionDeviceParams): Promise<void> {
-    const { accessToken, sessionDeviceId } = params
-    return this.http.delete<void>(`${this.sessionDevicesUrl}/${sessionDeviceId}`, { accessToken })
+  removeSessionDevice({ accessToken, sessionDeviceId }: RemoveSessionDeviceParams): Promise<void> {
+    return this.api.sessionDevices.delete({ accessToken, id: sessionDeviceId })
   }
 
   getSignupData(signupToken: string): Promise<OpenIdUser> {
-    return this.http.get<OpenIdUser>(this.signupDataUrl, {
-      query: {
-        clientId: this.config.clientId,
-        token: signupToken
-      }
-    })
+    return this.api.signupData({ token: signupToken })
   }
 
   getUser(params: GetUserParams): Promise<Profile> {
-    const { accessToken, fields } = params
-    return this.http.get<Profile>(this.userInfoUrl, { query: { fields }, accessToken })
+    return this.api.userinfo(params)
   }
 
   requestAccountRecovery(params: RequestAccountRecoveryParams): Promise<void> {
-    return this.http.post('/identity/v1/account-recovery', {
-      body: {
-        clientId: this.config.clientId,
-        ...params
-      }
-    })
+    return this.api.accountRecovery(params)
   }
 
   requestPasswordReset(params: RequestPasswordResetParams): Promise<void> {
-    return this.http.post('/identity/v1/forgot-password', {
-      body: {
-        clientId: this.config.clientId,
-        ...params
-      }
-    })
+    return this.api.forgotPassword(params)
   }
 
   sendEmailVerification(params: EmailVerificationParams): Promise<EmailVerificationResponse> {
-    const { accessToken, ...data } = params
-    return this.http.post<EmailVerificationResponse>(this.sendEmailVerificationUrl, { body: { ...data }, accessToken })
+    return this.api.sendEmailVerification(params)
   }
 
   sendPhoneNumberVerification(params: PhoneNumberVerificationParams): Promise<PhoneNumberVerificationResponse> {
-    const { accessToken } = params
-    return this.http.post<PhoneNumberVerificationResponse>(this.sendPhoneNumberVerificationUrl, { accessToken })
+    return this.api.sendPhoneNumberVerification(params)
   }
 
   /** Resolves with the profile, or with nothing when unlinking leaves no profile behind. */
   unlink(params: UnlinkParams): Promise<Profile | void> {
-    const { accessToken, keepInLiteProfile, ...data } = params
-    // The API reads `keepInLiteProfile` from the query string, under that exact camelCase name.
-    const path =
-      keepInLiteProfile === undefined ? this.unlinkUrl : `${this.unlinkUrl}?keepInLiteProfile=${keepInLiteProfile}`
-    return this.http.post<Profile | void>(path, { body: data, accessToken })
+    return this.api.unlink(params)
   }
 
-  updateEmail(params: UpdateEmailParams): Promise<Profile> {
-    const { accessToken, email, redirectUrl, captchaToken, captchaProvider } = params
-    return this.http.post<Profile>(this.updateEmailUrl, {
-      body: { email, redirectUrl, captchaToken, captchaProvider },
-      accessToken
-    })
+  updateEmail({ accessToken, email, redirectUrl, captchaToken, captchaProvider }: UpdateEmailParams): Promise<Profile> {
+    // Callers pass form data spread into the parameters: only the fields of the request may be sent.
+    return this.api.updateEmail({ accessToken, email, redirectUrl, captchaToken, captchaProvider })
   }
 
   updatePhoneNumber(params: UpdatePhoneNumberParams): Promise<Profile> {
-    const { accessToken, ...data } = params
-    return this.http.post<Profile>(this.updatePhoneNumberUrl, { body: data, accessToken })
+    return this.api.updatePhoneNumber(params)
   }
 
-  updateProfile(params: UpdateProfileParams): Promise<void> {
-    const { accessToken, redirectUrl, data } = params
-    return this.http
-      .post(this.updateProfileUrl, { body: { ...data, redirectUrl }, accessToken })
+  updateProfile({ accessToken, redirectUrl, data }: UpdateProfileParams): Promise<void> {
+    return this.api
+      .updateProfile({ ...data, accessToken, redirectUrl })
       .then(() => this.eventManager.fireEvent('profile_updated', data))
   }
 
   updatePassword(params: UpdatePasswordParams): Promise<void> {
-    const { accessToken, ...data } = params
-    return this.http.post(this.updatePasswordUrl, {
-      body: { clientId: this.config.clientId, ...data },
-      accessToken
-    })
+    return this.api.updatePassword(params)
   }
 
   verifyPhoneNumber(params: VerifyPhoneNumberParams): Promise<void> {
-    const { accessToken, ...data } = params
-    const { phoneNumber } = data
-    return this.http
-      .post(this.verifyPhoneNumberUrl, { body: data, accessToken })
+    const { phoneNumber } = params
+    return this.api
+      .verifyPhoneNumber(params)
       .then(() => this.eventManager.fireEvent('profile_updated', { phoneNumber, phoneNumberVerified: true }))
   }
 
   verifyEmail(params: VerifyEmailParams): Promise<void> {
     const { email } = params
-    return this.http
-      .post<void>(this.verifyEmailUrl, { body: params })
+    return this.api
+      .verifyEmail(params)
       .then(() => this.eventManager.fireEvent('profile_updated', { email, emailVerified: true }))
   }
 }

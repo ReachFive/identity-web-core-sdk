@@ -15,6 +15,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `listMfaCredentials` can return a `TotpCredential`. `MFA.Credential` and `MFA.CredentialType` now include it, and
   `MFA.isTotpCredential` identifies it.
+- `verifyEmail` sends the access token in the `Authorization` header, like every other call, instead of in the request
+  body. The API accepts both.
 
 ### Fixed
 - The `Provider` type of `RemoteSettings.customProviders` now matches what the API returns: `btnBackgroundColor`,

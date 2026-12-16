@@ -1,5 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
-import { defineWindowProperty, headers, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
+import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { toQueryString } from '../../utils/queryString'
 

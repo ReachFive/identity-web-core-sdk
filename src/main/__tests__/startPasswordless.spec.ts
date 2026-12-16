@@ -1,9 +1,10 @@
 import fetchMock from 'jest-fetch-mock'
 import type { AuthOptions } from '../authOptions'
 import type { PasswordlessParams } from '../oAuthClient'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { confidential, mockPkceValues, pageDisplay, pblic, scope } from './helpers/oauthHelpers'
-import { defineWindowProperty, headers, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 
 beforeAll(() => {
   fetchMock.enableMocks()
