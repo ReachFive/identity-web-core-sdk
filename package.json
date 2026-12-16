@@ -11,8 +11,31 @@
   "main": "cjs/main.js",
   "module": "es/main.js",
   "types": "es/main.d.ts",
+  "exports": {
+    ".": {
+      "types": "./es/main.d.ts",
+      "node": "./cjs/main.js",
+      "import": "./es/main.js",
+      "require": "./cjs/main.js",
+      "default": "./es/main.js"
+    },
+    "./api": {
+      "types": "./es/api.d.ts",
+      "node": "./cjs/api.js",
+      "import": "./es/api.js",
+      "require": "./cjs/api.js",
+      "default": "./es/api.js"
+    },
+    "./es/*": "./es/*",
+    "./cjs/*": "./cjs/*",
+    "./umd/*": "./umd/*",
+    "./package.json": "./package.json"
+  },
   "typesVersions": {
     "*": {
+      "api": [
+        "es/api.d.ts"
+      ],
       "es/*": [
         "es/main.d.ts"
       ],

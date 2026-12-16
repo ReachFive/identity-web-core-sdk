@@ -6,7 +6,9 @@
  * - `import` from Node, which loads the same file through Node's CommonJS interop;
  * - a bundler, which follows the `module` field to `es/main.js` and must resolve its dependencies;
  * - the types, compiled by `tsc` from a CommonJS project and from a bundler project;
- * - the files jsDelivr serves, with the `<script>` bundle loaded by `scripts/smoke-umd.cjs`.
+ * - the files jsDelivr serves, with the `<script>` bundle loaded by `scripts/smoke-umd.cjs`;
+ * - the `/api` entry point: `require()`, `import`, its types without the DOM lib, and a real request sent
+ *   under plain Node by `scripts/smoke-api-node.mjs`.
  *
  * Usage: npm run smoke:package   (requires `npm run build` first, and network access for npm install)
  */
@@ -21,7 +23,16 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 // The files the documentation and the jsDelivr purge list in RELEASE.md point to. Renaming any of them
 // breaks integrators silently.
-const publishedFiles = ['cjs/main.js', 'es/main.js', 'es/main.d.ts', 'umd/identity-core.js', 'umd/identity-core.min.js']
+const publishedFiles = [
+  'cjs/main.js',
+  'es/main.js',
+  'es/main.d.ts',
+  'umd/identity-core.js',
+  'umd/identity-core.min.js',
+  'cjs/api.js',
+  'es/api.js',
+  'es/api.d.ts'
+]
 
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'pipe' })
 const step = (name, check) => {
@@ -61,6 +72,19 @@ try {
     run('node', ['import.mjs'], project)
   })
 
+  step('require() of the api entry point', () => {
+    writeFileSync(
+      join(project, 'require-api.cjs'),
+      `if (typeof require('${pkg.name}/api').createApiClient !== 'function') process.exit(1)`
+    )
+    run('node', ['require-api.cjs'], project)
+  })
+
+  step('a real request from the api entry point under Node', () => {
+    writeFileSync(join(project, 'api-node.mjs'), readFileSync(join(root, 'scripts', 'smoke-api-node.mjs')))
+    run('node', ['api-node.mjs'], project)
+  })
+
   step('a bundler resolves the ES bundle and its dependencies', () => {
     writeFileSync(join(project, 'app.mjs'), `import { createClient } from '${pkg.name}'\nconsole.log(createClient)`)
     const rollup = join(root, 'node_modules', '.bin', 'rollup')
@@ -94,6 +118,28 @@ try {
   typecheck('from a CommonJS project (node16)', { module: 'node16', moduleResolution: 'node16' })
   typecheck('from a bundler project', { module: 'ESNext', moduleResolution: 'bundler' })
   typecheck('with the legacy node resolution', { module: 'CommonJS', moduleResolution: 'node10' })
+
+  // The api entry point is meant for servers: its types must compile without the DOM lib.
+  const typecheckApi = (name, compilerOptions) =>
+    step(`api types compile without the DOM lib ${name}`, () => {
+      writeFileSync(
+        join(project, 'api.ts'),
+        `import { createApiClient, ApiError, type ApiClient } from '${pkg.name}/api'\nexport const api: ApiClient = createApiClient({ domain: 'example.com', clientId: 'id' })\nexport const isApiError = (e: unknown) => e instanceof ApiError\n`
+      )
+      const options = {
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        lib: ['ES2020'],
+        types: [],
+        ...compilerOptions
+      }
+      writeFileSync(join(project, 'tsconfig.json'), JSON.stringify({ compilerOptions: options, files: ['api.ts'] }))
+      run(tsc, ['-p', 'tsconfig.json'], project)
+    })
+  typecheckApi('from a CommonJS project (node16)', { module: 'node16', moduleResolution: 'node16' })
+  typecheckApi('from a bundler project', { module: 'ESNext', moduleResolution: 'bundler' })
+  typecheckApi('with the legacy node resolution', { module: 'CommonJS', moduleResolution: 'node10' })
 
   step('the <script> bundles load from the installed package', () => {
     run('node', [join(root, 'scripts', 'smoke-umd.cjs')], installed)

@@ -24,6 +24,8 @@ const banner = [
 const umdEntry = 'src/umd.ts'
 /** Consumed by a bundler or Node: no polyfills, modern syntax, dependencies left external. */
 const moduleEntry = 'src/main/index.ts'
+/** The isomorphic API layer, published as `@reachfive/identity-core/api`. No UMD: it targets bundlers and Node. */
+const apiEntry = 'src/api/index.ts'
 
 // Runtime dependencies are left external in the `es` bundle and inlined in the UMD one.
 // The `cjs` bundle inlines the ESM-only ones: `require()` cannot load them on Node below 20.19 / 22.12,
@@ -113,6 +115,22 @@ export default [
     },
     // jose's types are inlined: an `import` of the ESM-only `jose` would not compile in a CommonJS
     // project under `module: node16` (TS1479), even for a type.
+    external: isRequirableDependency,
+    plugins: [dts({ tsconfig: './tsconfig.build.json', respectExternal: true })]
+  },
+  ...[
+    { file: 'es/api.js', format: 'es', external: isRuntimeDependency },
+    { file: 'cjs/api.js', format: 'cjs', external: isRequirableDependency }
+  ].map(({ file, format, external }) => ({
+    input: apiEntry,
+    output: { banner, file, format },
+    external,
+    onwarn,
+    plugins: sourcePlugins({ target: 'ES2020' })
+  })),
+  {
+    input: apiEntry,
+    output: { banner, file: 'es/api.d.ts', format: 'es' },
     external: isRequirableDependency,
     plugins: [dts({ tsconfig: './tsconfig.build.json', respectExternal: true })]
   }
