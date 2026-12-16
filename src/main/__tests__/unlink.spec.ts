@@ -23,10 +23,8 @@ test('sends the identity to unlink', async () => {
 
   await client.unlink({ accessToken, identityId: 'facebook:1' })
 
-  expect(lastRequest()).toMatchObject({
-    url: `https://${domain}/identity/v1/unlink`,
-    body: { identity_id: 'facebook:1' }
-  })
+  expect(lastRequest().url).toBe(`https://${domain}/identity/v1/unlink`)
+  expect(lastRequest().body).toEqual({ identity_id: 'facebook:1' })
 })
 
 test('can keep the identity in a lite profile', async () => {
