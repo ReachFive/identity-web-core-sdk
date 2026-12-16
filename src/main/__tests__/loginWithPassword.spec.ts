@@ -1,7 +1,8 @@
 import fetchMock from 'jest-fetch-mock'
+import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { tkn } from './helpers/oauthHelpers'
-import { defineWindowProperty, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { defineWindowProperty, mockWindowCrypto } from './helpers/testHelpers'
 
 beforeAll(() => {
   fetchMock.enableMocks()
@@ -141,5 +142,5 @@ test('a password grant login, under Cordova, sends the nonce of the auth options
     delete (window as { cordova?: unknown }).cordova
   }
 
-  expect(lastFetchCall().body).toMatchObject({ grant_type: 'password', nonce: 'n-0S6_WzA2Mj' })
+  expect(lastRequest().body).toMatchObject({ grant_type: 'password', nonce: 'n-0S6_WzA2Mj' })
 })

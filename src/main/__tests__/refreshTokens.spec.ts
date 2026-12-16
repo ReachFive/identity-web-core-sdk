@@ -1,7 +1,8 @@
 import fetchMock from 'jest-fetch-mock'
 
+import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
-import { defineWindowProperty, headers, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 
 beforeAll(() => {
   fetchMock.enableMocks()
@@ -74,5 +75,5 @@ test('sends a scope given as an array as the space-separated string the API read
 
   await client.refreshTokens({ refreshToken: 'r', scope: ['openid', 'email'] })
 
-  expect(lastFetchCall().body.scope).toBe('openid email')
+  expect(lastRequest().body.scope).toBe('openid email')
 })

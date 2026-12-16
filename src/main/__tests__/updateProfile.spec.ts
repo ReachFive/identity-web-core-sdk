@@ -1,7 +1,8 @@
 import fetchMock from 'jest-fetch-mock'
 
+import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
-import { defineWindowProperty, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { defineWindowProperty, mockWindowCrypto } from './helpers/testHelpers'
 
 const accessToken = 'W8ub2c0Lm1lIiwic3ViIjoiQVdYMmdFeWswOTB'
 
@@ -28,7 +29,7 @@ describe('updateEmail', () => {
       captchaProvider: 'captchafox'
     })
 
-    expect(lastFetchCall().body).toEqual({
+    expect(lastRequest().body).toEqual({
       email: 'new@example.com',
       captcha_token: 't',
       captcha_provider: 'captchafox'

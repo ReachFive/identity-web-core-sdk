@@ -1,7 +1,8 @@
 import fetchMock from 'jest-fetch-mock'
 
+import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
-import { defineWindowProperty, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { defineWindowProperty, mockWindowCrypto } from './helpers/testHelpers'
 
 const accessToken = 'W8ub2c0Lm1lIiwic3ViIjoiQVdYMmdFeWswOTB'
 
@@ -22,7 +23,10 @@ test('sends the identity to unlink', async () => {
 
   await client.unlink({ accessToken, identityId: 'facebook:1' })
 
-  expect(lastFetchCall()).toEqual({ url: `https://${domain}/identity/v1/unlink`, body: { identity_id: 'facebook:1' } })
+  expect(lastRequest()).toMatchObject({
+    url: `https://${domain}/identity/v1/unlink`,
+    body: { identity_id: 'facebook:1' }
+  })
 })
 
 test('can keep the identity in a lite profile', async () => {
@@ -32,8 +36,8 @@ test('can keep the identity in a lite profile', async () => {
   await client.unlink({ accessToken, identityId: 'facebook:1', keepInLiteProfile: true })
 
   // The API reads this one from the query string, under this exact camelCase name.
-  expect(new URL(lastFetchCall().url).searchParams.get('keepInLiteProfile')).toBe('true')
-  expect(lastFetchCall().body).toEqual({ identity_id: 'facebook:1' })
+  expect(new URL(lastRequest().url).searchParams.get('keepInLiteProfile')).toBe('true')
+  expect(lastRequest().body).toEqual({ identity_id: 'facebook:1' })
 })
 
 test('resolves with the profile', async () => {

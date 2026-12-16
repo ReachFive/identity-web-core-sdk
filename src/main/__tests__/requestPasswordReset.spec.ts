@@ -1,7 +1,8 @@
 import fetchMock from 'jest-fetch-mock'
 
+import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
-import { defineWindowProperty, headers, lastFetchCall, mockWindowCrypto } from './helpers/testHelpers'
+import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 
 beforeAll(() => {
   fetchMock.enableMocks()
@@ -70,7 +71,7 @@ test('accepts a custom identifier', async () => {
 
   await client.requestPasswordReset({ customIdentifier: 'member-42' })
 
-  expect(lastFetchCall().body).toMatchObject({ custom_identifier: 'member-42' })
+  expect(lastRequest().body).toMatchObject({ custom_identifier: 'member-42' })
 })
 
 test('accepts a state', async () => {
@@ -79,5 +80,5 @@ test('accepts a state', async () => {
 
   await client.requestPasswordReset({ email: 'john@example.com', state: 'xyz' })
 
-  expect(lastFetchCall().body).toMatchObject({ state: 'xyz' })
+  expect(lastRequest().body).toMatchObject({ state: 'xyz' })
 })
