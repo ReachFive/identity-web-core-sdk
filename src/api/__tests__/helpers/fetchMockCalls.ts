@@ -25,7 +25,7 @@ export function recordedCalls() {
   }))
 }
 
-export function lastCall() {
+export function lastRequest() {
   const calls = recordedCalls()
   return calls[calls.length - 1]
 }

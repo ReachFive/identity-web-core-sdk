@@ -1,5 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
+import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 
@@ -13,16 +14,6 @@ beforeEach(() => {
   jest.resetAllMocks()
   fetchMock.resetMocks()
 })
-
-function lastRequest() {
-  const [url, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1]
-  return {
-    url: String(url),
-    method: init?.method,
-    headers: (init?.headers ?? {}) as Record<string, string>,
-    body: init?.body ? JSON.parse(init.body as string) : undefined
-  }
-}
 
 test('sends the recovery request with the client id', async () => {
   const { client, clientId, domain } = createDefaultTestClient()
