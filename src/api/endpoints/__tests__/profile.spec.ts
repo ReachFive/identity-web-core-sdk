@@ -1,16 +1,18 @@
 /**
  * @jest-environment node
  */
+import fetchMock from 'jest-fetch-mock'
+
 import { createApiClient } from '../../client'
-import type { FakeResponse } from '../../__tests__/helpers/fakeFetch'
-import { fakeFetch } from '../../__tests__/helpers/fakeFetch'
+import type { MockedResponse } from '../../__tests__/helpers/fetchMockCalls'
+import { lastCall, queueResponses } from '../../__tests__/helpers/fetchMockCalls'
 
 const origin = 'https://x.reach5.net'
 const clientId = 'cid'
 
-function setup(responses: FakeResponse[] = []) {
-  const fake = fakeFetch(responses)
-  return { api: createApiClient({ domain: 'x.reach5.net', clientId, fetch: fake.fetch }), ...fake }
+function setup(responses: MockedResponse[] = []) {
+  queueResponses(responses)
+  return { api: createApiClient({ domain: 'x.reach5.net', clientId, fetch: fetchMock }), lastCall }
 }
 
 describe('userinfo', () => {

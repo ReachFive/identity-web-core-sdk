@@ -3,7 +3,9 @@
  */
 import { ApiError } from '../http/errors'
 import { createApiClient, toOrigin } from '../client'
-import { fakeFetch } from './helpers/fakeFetch'
+import fetchMock from 'jest-fetch-mock'
+
+import { lastCall, queueResponses, recordedCalls } from './helpers/fetchMockCalls'
 
 describe('toOrigin', () => {
   test.each([
@@ -18,8 +20,8 @@ describe('toOrigin', () => {
 
 describe('createApiClient', () => {
   test('sends an authenticated request to the domain and camel-cases the response', async () => {
-    const { fetch, lastCall } = fakeFetch([{ status: 200, body: { given_name: 'John' } }])
-    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch })
+    queueResponses([{ status: 200, body: { given_name: 'John' } }])
+    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch: fetchMock })
 
     await expect(api.userinfo({ accessToken: 'at', fields: 'email' })).resolves.toEqual({ givenName: 'John' })
 
@@ -29,8 +31,8 @@ describe('createApiClient', () => {
   })
 
   test('builds URLs against a full origin without doubling slashes', async () => {
-    const { fetch, lastCall } = fakeFetch([{ status: 200, body: {} }])
-    const api = createApiClient({ domain: 'http://localhost:1234/', clientId: 'cid', fetch })
+    queueResponses([{ status: 200, body: {} }])
+    const api = createApiClient({ domain: 'http://localhost:1234/', clientId: 'cid', fetch: fetchMock })
 
     await api.userinfo({ accessToken: 'at' })
 
@@ -38,8 +40,14 @@ describe('createApiClient', () => {
   })
 
   test('sends the locale headers when given', async () => {
-    const { fetch, lastCall } = fakeFetch([{ status: 200, body: {} }])
-    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', language: 'fr', locale: 'fr-FR', fetch })
+    queueResponses([{ status: 200, body: {} }])
+    const api = createApiClient({
+      domain: 'x.reach5.net',
+      clientId: 'cid',
+      language: 'fr',
+      locale: 'fr-FR',
+      fetch: fetchMock
+    })
 
     await api.userinfo({ accessToken: 'at' })
 
@@ -47,31 +55,36 @@ describe('createApiClient', () => {
   })
 
   test('sends a correlation id only when a provider is given', async () => {
-    const { fetch, calls } = fakeFetch([
+    queueResponses([
       { status: 200, body: {} },
       { status: 200, body: {} }
     ])
 
-    await createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch }).userinfo({ accessToken: 'at' })
-    await createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch, correlationId: () => 'corr' }).userinfo({
+    await createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch: fetchMock }).userinfo({ accessToken: 'at' })
+    await createApiClient({
+      domain: 'x.reach5.net',
+      clientId: 'cid',
+      fetch: fetchMock,
+      correlationId: () => 'corr'
+    }).userinfo({
       accessToken: 'at'
     })
 
-    expect(calls[0].headers).not.toHaveProperty('X-R5-Correlation-Id')
-    expect(calls[1].headers).toMatchObject({ 'X-R5-Correlation-Id': 'corr' })
+    expect(recordedCalls()[0].headers).not.toHaveProperty('X-R5-Correlation-Id')
+    expect(recordedCalls()[1].headers).toMatchObject({ 'X-R5-Correlation-Id': 'corr' })
   })
 
   test('never sends cookies', async () => {
-    const { fetch, lastCall } = fakeFetch([{ status: 200, body: {} }])
+    queueResponses([{ status: 200, body: {} }])
 
-    await createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch }).userinfo({ accessToken: 'at' })
+    await createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch: fetchMock }).userinfo({ accessToken: 'at' })
 
     expect(lastCall().credentials).toBeUndefined()
   })
 
   test('rejects an API error with an ApiError carrying the status and the body fields', async () => {
-    const { fetch } = fakeFetch([{ status: 401, body: { error: 'invalid_token', error_description: 'Expired' } }])
-    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch })
+    queueResponses([{ status: 401, body: { error: 'invalid_token', error_description: 'Expired' } }])
+    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch: fetchMock })
 
     const error = await api.userinfo({ accessToken: 'at' }).catch((e: unknown) => e)
 
@@ -81,8 +94,8 @@ describe('createApiClient', () => {
   })
 
   test('rejects a non-JSON error page with an ApiError carrying the status', async () => {
-    const { fetch } = fakeFetch([{ status: 502, text: '<html>Bad gateway</html>' }])
-    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch })
+    queueResponses([{ status: 502, text: '<html>Bad gateway</html>' }])
+    const api = createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch: fetchMock })
 
     const error = await api.userinfo({ accessToken: 'at' }).catch((e: unknown) => e)
 
