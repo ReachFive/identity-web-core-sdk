@@ -1,5 +1,5 @@
 import fetchMock from 'jest-fetch-mock'
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { toQueryString } from '../../utils/queryString'
@@ -139,7 +139,7 @@ describe('trustDevice', () => {
 
     await client.verifyMfaPasswordless({ challengeId: 'c', verificationCode: '1234' })
 
-    expect(lastRequest().body).toEqual({ challenge_id: 'c', verification_code: '1234' })
+    expect(lastFetchCall().body).toEqual({ challenge_id: 'c', verification_code: '1234' })
   })
 
   test('is sent when false, so the API can reject it when trusted devices are not enabled', async () => {
@@ -148,7 +148,7 @@ describe('trustDevice', () => {
 
     await client.verifyMfaPasswordless({ challengeId: 'c', verificationCode: '1234', trustDevice: false })
 
-    expect(lastRequest().body).toEqual({ challenge_id: 'c', verification_code: '1234', trust_device: false })
+    expect(lastFetchCall().body).toEqual({ challenge_id: 'c', verification_code: '1234', trust_device: false })
   })
 
   test('is sent when true', async () => {
@@ -157,7 +157,7 @@ describe('trustDevice', () => {
 
     await client.verifyMfaPasswordless({ challengeId: 'c', verificationCode: '1234', trustDevice: true })
 
-    expect(lastRequest().body).toEqual({ challenge_id: 'c', verification_code: '1234', trust_device: true })
+    expect(lastFetchCall().body).toEqual({ challenge_id: 'c', verification_code: '1234', trust_device: true })
   })
 })
 

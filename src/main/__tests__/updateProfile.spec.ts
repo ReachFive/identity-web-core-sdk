@@ -1,6 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { defineWindowProperty, mockWindowCrypto } from './helpers/testHelpers'
 
@@ -29,7 +29,7 @@ describe('updateEmail', () => {
       captchaProvider: 'captchafox'
     })
 
-    expect(lastRequest().body).toEqual({
+    expect(lastFetchCall().body).toEqual({
       email: 'new@example.com',
       captcha_token: 't',
       captcha_provider: 'captchafox'

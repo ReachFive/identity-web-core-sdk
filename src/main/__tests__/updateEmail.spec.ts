@@ -1,6 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 
@@ -22,7 +22,7 @@ test('sends only the fields of the request, whatever else the parameters carry',
 
   await client.updateEmail({ ...formData, accessToken: 'at', redirectUrl: 'https://app.example.com' })
 
-  const request = lastRequest()
+  const request = lastFetchCall()
   expect(request.url).toBe(`https://${domain}/identity/v1/update-email`)
   expect(request.headers).toMatchObject(headers.accessToken('at'))
   expect(request.body).toEqual({ email: 'new@example.com', redirect_url: 'https://app.example.com' })

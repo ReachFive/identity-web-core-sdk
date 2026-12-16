@@ -4,8 +4,8 @@
 import fetchMock from 'jest-fetch-mock'
 
 import { createApiClient } from '../../client'
-import type { MockedResponse } from '../../__tests__/helpers/fetchMockCalls'
-import { lastRequest, queueResponses } from '../../__tests__/helpers/fetchMockCalls'
+import type { MockedResponse } from '../../../__tests__/helpers/fetchMockCalls'
+import { lastFetchCall, queueResponses } from '../../../__tests__/helpers/fetchMockCalls'
 
 const origin = 'https://x.reach5.net'
 const clientId = 'cid'
@@ -23,7 +23,7 @@ describe('userinfo', () => {
       email: 'john@example.com'
     })
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'GET',
       url: `${origin}/identity/v1/userinfo?fields=email%2Cgiven_name`,
       headers: { Authorization: 'Bearer at' }
@@ -35,7 +35,7 @@ describe('userinfo', () => {
 
     await api.userinfo({ accessToken: 'at' })
 
-    expect(lastRequest().url).toBe(`${origin}/identity/v1/userinfo`)
+    expect(lastFetchCall().url).toBe(`${origin}/identity/v1/userinfo`)
   })
 })
 
@@ -47,12 +47,12 @@ describe('updateEmail', () => {
       api.updateEmail({ accessToken: 'at', email: 'new@example.com', redirectUrl: undefined })
     ).resolves.toEqual({ email: 'new@example.com' })
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'POST',
       url: `${origin}/identity/v1/update-email`,
       headers: { Authorization: 'Bearer at' }
     })
-    expect(lastRequest().body).toEqual({ email: 'new@example.com' })
+    expect(lastFetchCall().body).toEqual({ email: 'new@example.com' })
   })
 
   test('sends the captcha', async () => {
@@ -60,7 +60,7 @@ describe('updateEmail', () => {
 
     await api.updateEmail({ accessToken: 'at', email: 'e@x.co', captchaToken: 'ct', captchaProvider: 'recaptcha' })
 
-    expect(lastRequest().body).toEqual({ email: 'e@x.co', captcha_token: 'ct', captcha_provider: 'recaptcha' })
+    expect(lastFetchCall().body).toEqual({ email: 'e@x.co', captcha_token: 'ct', captcha_provider: 'recaptcha' })
   })
 })
 
@@ -72,12 +72,12 @@ describe('updatePassword', () => {
       api.updatePassword({ accessToken: 'at', password: 'new', oldPassword: 'old' })
     ).resolves.toBeUndefined()
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'POST',
       url: `${origin}/identity/v1/update-password`,
       headers: { Authorization: 'Bearer at' }
     })
-    expect(lastRequest().body).toEqual({ client_id: clientId, password: 'new', old_password: 'old' })
+    expect(lastFetchCall().body).toEqual({ client_id: clientId, password: 'new', old_password: 'old' })
   })
 
   test('with a verification code and no access token', async () => {
@@ -85,8 +85,8 @@ describe('updatePassword', () => {
 
     await api.updatePassword({ phoneNumber: '+33600000000', verificationCode: '1234', password: 'new' })
 
-    expect(lastRequest().headers).not.toHaveProperty('Authorization')
-    expect(lastRequest().body).toEqual({
+    expect(lastFetchCall().headers).not.toHaveProperty('Authorization')
+    expect(lastFetchCall().body).toEqual({
       client_id: clientId,
       phone_number: '+33600000000',
       verification_code: '1234',
@@ -103,8 +103,8 @@ describe('updatePhoneNumber', () => {
       phoneNumber: '+33600000000'
     })
 
-    expect(lastRequest()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/update-phone-number` })
-    expect(lastRequest().body).toEqual({ phone_number: '+33600000000' })
+    expect(lastFetchCall()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/update-phone-number` })
+    expect(lastFetchCall().body).toEqual({ phone_number: '+33600000000' })
   })
 })
 
@@ -122,12 +122,12 @@ describe('updateProfile', () => {
       })
     ).resolves.toBeUndefined()
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'POST',
       url: `${origin}/identity/v1/update-profile`,
       headers: { Authorization: 'Bearer at' }
     })
-    expect(lastRequest().body).toEqual({
+    expect(lastFetchCall().body).toEqual({
       redirect_url: 'https://app.example.com',
       given_name: 'John',
       custom_fields: { myKey: 1 },
@@ -148,8 +148,11 @@ describe('sendEmailVerification', () => {
       })
     ).resolves.toEqual({ verificationEmailSent: true })
 
-    expect(lastRequest()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/send-email-verification` })
-    expect(lastRequest().body).toEqual({ redirect_url: 'https://app', return_to_after_email_confirmation: 'https://r' })
+    expect(lastFetchCall()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/send-email-verification` })
+    expect(lastFetchCall().body).toEqual({
+      redirect_url: 'https://app',
+      return_to_after_email_confirmation: 'https://r'
+    })
   })
 })
 
@@ -159,12 +162,12 @@ describe('sendPhoneNumberVerification', () => {
 
     await expect(api.sendPhoneNumberVerification({ accessToken: 'at' })).resolves.toEqual({ verificationSmsSent: true })
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'POST',
       url: `${origin}/identity/v1/send-phone-number-verification`,
       headers: { Authorization: 'Bearer at' }
     })
-    expect(lastRequest().body).toBeUndefined()
+    expect(lastFetchCall().body).toBeUndefined()
   })
 })
 
@@ -176,12 +179,12 @@ describe('verifyEmail', () => {
       api.verifyEmail({ accessToken: 'at', email: 'e@x.co', verificationCode: '1234' })
     ).resolves.toBeUndefined()
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'POST',
       url: `${origin}/identity/v1/verify-email`,
       headers: { Authorization: 'Bearer at' }
     })
-    expect(lastRequest().body).toEqual({ email: 'e@x.co', verification_code: '1234' })
+    expect(lastFetchCall().body).toEqual({ email: 'e@x.co', verification_code: '1234' })
   })
 })
 
@@ -191,8 +194,8 @@ describe('verifyPhoneNumber', () => {
 
     await api.verifyPhoneNumber({ accessToken: 'at', phoneNumber: '+33600000000', verificationCode: '1234' })
 
-    expect(lastRequest()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/verify-phone-number` })
-    expect(lastRequest().body).toEqual({ phone_number: '+33600000000', verification_code: '1234' })
+    expect(lastFetchCall()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/verify-phone-number` })
+    expect(lastFetchCall().body).toEqual({ phone_number: '+33600000000', verification_code: '1234' })
   })
 })
 
@@ -204,8 +207,11 @@ describe('unlink', () => {
       givenName: 'John'
     })
 
-    expect(lastRequest()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/unlink?keepInLiteProfile=false` })
-    expect(lastRequest().body).toEqual({ identity_id: 'i1' })
+    expect(lastFetchCall()).toMatchObject({
+      method: 'POST',
+      url: `${origin}/identity/v1/unlink?keepInLiteProfile=false`
+    })
+    expect(lastFetchCall().body).toEqual({ identity_id: 'i1' })
   })
 
   test('without keepInLiteProfile, no query string', async () => {
@@ -213,7 +219,7 @@ describe('unlink', () => {
 
     await expect(api.unlink({ accessToken: 'at', identityId: 'i1' })).resolves.toBeUndefined()
 
-    expect(lastRequest().url).toBe(`${origin}/identity/v1/unlink`)
+    expect(lastFetchCall().url).toBe(`${origin}/identity/v1/unlink`)
   })
 })
 
@@ -225,7 +231,7 @@ describe('sessionDevices', () => {
       sessionDevices: [{ id: 'g1', tokenType: 'RT' }]
     })
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'GET',
       url: `${origin}/identity/v1/session-devices`,
       headers: { Authorization: 'Bearer at' }
@@ -237,7 +243,7 @@ describe('sessionDevices', () => {
 
     await expect(api.sessionDevices.delete({ accessToken: 'at', id: 'g1' })).resolves.toBeUndefined()
 
-    expect(lastRequest()).toMatchObject({ method: 'DELETE', url: `${origin}/identity/v1/session-devices/g1` })
+    expect(lastFetchCall()).toMatchObject({ method: 'DELETE', url: `${origin}/identity/v1/session-devices/g1` })
   })
 })
 
@@ -254,9 +260,9 @@ describe('forgotPassword', () => {
       })
     ).resolves.toBeUndefined()
 
-    expect(lastRequest()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/forgot-password` })
-    expect(lastRequest().headers).not.toHaveProperty('Authorization')
-    expect(lastRequest().body).toEqual({
+    expect(lastFetchCall()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/forgot-password` })
+    expect(lastFetchCall().headers).not.toHaveProperty('Authorization')
+    expect(lastFetchCall().body).toEqual({
       client_id: clientId,
       email: 'e@x.co',
       redirect_url: 'https://app',
@@ -270,7 +276,7 @@ describe('forgotPassword', () => {
 
     await api.forgotPassword({ phoneNumber: '+33600000000' })
 
-    expect(lastRequest().body).toEqual({ client_id: clientId, phone_number: '+33600000000' })
+    expect(lastFetchCall().body).toEqual({ client_id: clientId, phone_number: '+33600000000' })
   })
 })
 
@@ -280,8 +286,8 @@ describe('accountRecovery', () => {
 
     await expect(api.accountRecovery({ phoneNumber: '+33600000000' })).resolves.toBeUndefined()
 
-    expect(lastRequest()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/account-recovery` })
-    expect(lastRequest().body).toEqual({ client_id: clientId, phone_number: '+33600000000' })
+    expect(lastFetchCall()).toMatchObject({ method: 'POST', url: `${origin}/identity/v1/account-recovery` })
+    expect(lastFetchCall().body).toEqual({ client_id: clientId, phone_number: '+33600000000' })
   })
 })
 
@@ -291,10 +297,10 @@ describe('signupData', () => {
 
     await expect(api.signupData({ token: 't' })).resolves.toEqual({ givenName: 'John' })
 
-    expect(lastRequest()).toMatchObject({
+    expect(lastFetchCall()).toMatchObject({
       method: 'GET',
       url: `${origin}/identity/v1/signup/data?client_id=${clientId}&token=t`
     })
-    expect(lastRequest().headers).not.toHaveProperty('Authorization')
+    expect(lastFetchCall().headers).not.toHaveProperty('Authorization')
   })
 })

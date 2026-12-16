@@ -1,11 +1,10 @@
+// Works whether `fetchMock` is passed as the `fetch` option or installed as the global `fetch`:
+// both use the same instance.
 import fetchMock from 'jest-fetch-mock'
 
 export type MockedResponse = { status: number; body?: unknown; text?: string }
 
-/**
- * Resets `fetchMock` and queues `responses`, answered in order. Calls beyond them get a 204.
- * `fetchMock` is meant to be passed to `createApiClient({ fetch })`, not installed as the global `fetch`.
- */
+/** Resets `fetchMock` and queues `responses`, answered in order. Calls beyond them get a 204. */
 export function queueResponses(responses: MockedResponse[] = []) {
   fetchMock.resetMocks()
   fetchMock.mockResponse('', { status: 204 })
@@ -25,7 +24,8 @@ export function recordedCalls() {
   }))
 }
 
-export function lastRequest() {
+/** The last request `fetchMock` received, decoded as in `recordedCalls`. */
+export function lastFetchCall() {
   const calls = recordedCalls()
   return calls[calls.length - 1]
 }

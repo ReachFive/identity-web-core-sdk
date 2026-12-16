@@ -1,6 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { defineWindowProperty, lastAssignedUrl, mockWindowCrypto } from './helpers/testHelpers'
 
@@ -36,8 +36,8 @@ describe('accessToken and providerScope', () => {
       { accessToken, providerScope: 'x' }
     )
 
-    expect(lastRequest().body).not.toHaveProperty('access_token')
-    expect(lastRequest().body).not.toHaveProperty('provider_scope')
+    expect(lastFetchCall().body).not.toHaveProperty('access_token')
+    expect(lastFetchCall().body).not.toHaveProperty('provider_scope')
   })
 
   test('are left out without dropping any other parameter', async () => {

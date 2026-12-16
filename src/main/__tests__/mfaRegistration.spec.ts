@@ -1,6 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { defineWindowProperty, mockWindowCrypto } from './helpers/testHelpers'
 
@@ -24,7 +24,7 @@ describe('startMfaEmailRegistration', () => {
 
     await client.startMfaEmailRegistration({ accessToken, redirectUrl: 'https://example.com/verified' })
 
-    expect(lastRequest().body).toEqual({ redirect_url: 'https://example.com/verified' })
+    expect(lastFetchCall().body).toEqual({ redirect_url: 'https://example.com/verified' })
   })
 
   // An absent `trust_device` means `false` to the API, which rejects `true` when trusted devices are not enabled.
@@ -35,13 +35,13 @@ describe('startMfaEmailRegistration', () => {
     fetchMock.mockResponseOnce(JSON.stringify({ status: 'email_sent' }), { status: 202 })
 
     await client.startMfaEmailRegistration({ accessToken })
-    expect(lastRequest().body).toEqual({})
+    expect(lastFetchCall().body).toEqual({})
 
     await client.startMfaEmailRegistration({ accessToken, trustDevice: false })
-    expect(lastRequest().body).toEqual({ trust_device: false })
+    expect(lastFetchCall().body).toEqual({ trust_device: false })
 
     await client.startMfaEmailRegistration({ accessToken, trustDevice: true })
-    expect(lastRequest().body).toEqual({ trust_device: true })
+    expect(lastFetchCall().body).toEqual({ trust_device: true })
   })
 })
 
@@ -52,7 +52,7 @@ describe('verifyMfaEmailRegistration', () => {
 
     await client.verifyMfaEmailRegistration({ accessToken, verificationCode: '1234' })
 
-    expect(lastRequest().body).toEqual({ verification_code: '1234' })
+    expect(lastFetchCall().body).toEqual({ verification_code: '1234' })
   })
 
   test('resolves with the new credential', async () => {

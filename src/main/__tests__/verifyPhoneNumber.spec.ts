@@ -1,6 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
 
@@ -23,7 +23,7 @@ test('sends the code and fires profile_updated with the verified number', async 
 
   await client.verifyPhoneNumber({ accessToken: 'at', phoneNumber: '+33600000000', verificationCode: '1234' })
 
-  const request = lastRequest()
+  const request = lastFetchCall()
   expect(request.url).toBe(`https://${domain}/identity/v1/verify-phone-number`)
   expect(request.method).toBe('POST')
   expect(request.headers).toMatchObject(headers.accessToken('at'))

@@ -1,7 +1,7 @@
 import fetchMock from 'jest-fetch-mock'
 import type { AuthOptions } from '../authOptions'
 import type { PasswordlessParams } from '../oAuthClient'
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import { createDefaultTestClient } from './helpers/clientFactory'
 import { confidential, mockPkceValues, pageDisplay, pblic, scope } from './helpers/oauthHelpers'
 import { defineWindowProperty, headers, mockWindowCrypto } from './helpers/testHelpers'
@@ -120,7 +120,7 @@ test('can send the profile data used to sign up a new user', async () => {
     }
   })
 
-  expect(lastRequest().body.data).toEqual({
+  expect(lastFetchCall().body.data).toEqual({
     given_name: 'John',
     custom_fields: { my_obj: { someKey: 1 } },
     addresses: [{ street_address: '1 rue X', default: true }]

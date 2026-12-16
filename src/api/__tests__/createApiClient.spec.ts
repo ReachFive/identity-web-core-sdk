@@ -5,7 +5,7 @@ import { ApiError } from '../http/errors'
 import { createApiClient, toOrigin } from '../client'
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest, queueResponses, recordedCalls } from './helpers/fetchMockCalls'
+import { lastFetchCall, queueResponses, recordedCalls } from '../../__tests__/helpers/fetchMockCalls'
 
 describe('toOrigin', () => {
   test.each([
@@ -25,9 +25,9 @@ describe('createApiClient', () => {
 
     await expect(api.userinfo({ accessToken: 'at', fields: 'email' })).resolves.toEqual({ givenName: 'John' })
 
-    expect(lastRequest().url).toBe('https://x.reach5.net/identity/v1/userinfo?fields=email')
-    expect(lastRequest().method).toBe('GET')
-    expect(lastRequest().headers).toEqual({ Authorization: 'Bearer at' })
+    expect(lastFetchCall().url).toBe('https://x.reach5.net/identity/v1/userinfo?fields=email')
+    expect(lastFetchCall().method).toBe('GET')
+    expect(lastFetchCall().headers).toEqual({ Authorization: 'Bearer at' })
   })
 
   test('builds URLs against a full origin without doubling slashes', async () => {
@@ -36,7 +36,7 @@ describe('createApiClient', () => {
 
     await api.userinfo({ accessToken: 'at' })
 
-    expect(lastRequest().url).toBe('http://localhost:1234/identity/v1/userinfo')
+    expect(lastFetchCall().url).toBe('http://localhost:1234/identity/v1/userinfo')
   })
 
   test('sends the locale headers when given', async () => {
@@ -51,7 +51,7 @@ describe('createApiClient', () => {
 
     await api.userinfo({ accessToken: 'at' })
 
-    expect(lastRequest().headers).toMatchObject({ 'Accept-Language': 'fr', 'Custom-Locale': 'fr-FR' })
+    expect(lastFetchCall().headers).toMatchObject({ 'Accept-Language': 'fr', 'Custom-Locale': 'fr-FR' })
   })
 
   test('sends a correlation id only when a provider is given', async () => {
@@ -79,7 +79,7 @@ describe('createApiClient', () => {
 
     await createApiClient({ domain: 'x.reach5.net', clientId: 'cid', fetch: fetchMock }).userinfo({ accessToken: 'at' })
 
-    expect(lastRequest().credentials).toBeUndefined()
+    expect(lastFetchCall().credentials).toBeUndefined()
   })
 
   test('rejects an API error with an ApiError carrying the status and the body fields', async () => {

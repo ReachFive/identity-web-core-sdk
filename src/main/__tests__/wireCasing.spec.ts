@@ -1,6 +1,6 @@
 import fetchMock from 'jest-fetch-mock'
 
-import { lastRequest } from '../../api/__tests__/helpers/fetchMockCalls'
+import { lastFetchCall } from '../../__tests__/helpers/fetchMockCalls'
 import type { Provider } from '../../api/models/settings'
 import { createClient } from '../main'
 import { defineWindowProperty, mockWindowCrypto } from './helpers/testHelpers'
@@ -173,7 +173,7 @@ describe('profile', () => {
       }
     })
 
-    expect(lastRequest().body).toEqual({
+    expect(lastFetchCall().body).toEqual({
       given_name: 'John',
       custom_fields: { loyalty_card: 'gold', my_obj: { someKey: 1 } },
       consents: { optin_news: { granted: true, consent_type: 'opt-in', date: '2026-01-01' } },
@@ -195,7 +195,7 @@ describe('profile', () => {
       }
     })
 
-    expect(lastRequest().body.data).toEqual({
+    expect(lastFetchCall().body.data).toEqual({
       email: 'john@example.com',
       password: 'p4ssw0rd!',
       custom_fields: { my_obj: { someKey: 1 } },
@@ -238,7 +238,7 @@ describe('other paths carrying profile data', () => {
     }
 
     expect(fetchMock.mock.calls[1][0]).toBe(`https://${domain}/identity/v1/signup-token`)
-    expect(lastRequest().body.data).toEqual(wireData)
+    expect(lastFetchCall().body.data).toEqual(wireData)
   })
 
   test('WebAuthn signup keeps custom field values of the profile', async () => {
@@ -254,7 +254,7 @@ describe('other paths carrying profile data', () => {
     }
 
     expect(fetchMock.mock.calls[1][0]).toBe(`https://${domain}/identity/v1/webauthn/signup-options`)
-    expect(lastRequest().body.profile).toEqual(wireData)
+    expect(lastFetchCall().body.profile).toEqual(wireData)
   })
 
   test.each([
