@@ -12,12 +12,12 @@ const clientId = 'cid'
 
 function setup(responses: MockedResponse[] = []) {
   queueResponses(responses)
-  return { api: createApiClient({ domain: 'x.reach5.net', clientId, fetch: fetchMock }), lastCall }
+  return createApiClient({ domain: 'x.reach5.net', clientId, fetch: fetchMock })
 }
 
 describe('userinfo', () => {
   test('GET /identity/v1/userinfo with the requested fields', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { email: 'john@example.com' } }])
+    const api = setup([{ status: 200, body: { email: 'john@example.com' } }])
 
     await expect(api.userinfo({ accessToken: 'at', fields: 'email,given_name' })).resolves.toEqual({
       email: 'john@example.com'
@@ -31,7 +31,7 @@ describe('userinfo', () => {
   })
 
   test('without fields, no query string', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: {} }])
+    const api = setup([{ status: 200, body: {} }])
 
     await api.userinfo({ accessToken: 'at' })
 
@@ -41,7 +41,7 @@ describe('userinfo', () => {
 
 describe('updateEmail', () => {
   test('POST /identity/v1/update-email, an undefined field left out', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { email: 'new@example.com' } }])
+    const api = setup([{ status: 200, body: { email: 'new@example.com' } }])
 
     await expect(
       api.updateEmail({ accessToken: 'at', email: 'new@example.com', redirectUrl: undefined })
@@ -56,7 +56,7 @@ describe('updateEmail', () => {
   })
 
   test('sends the captcha', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: {} }])
+    const api = setup([{ status: 200, body: {} }])
 
     await api.updateEmail({ accessToken: 'at', email: 'e@x.co', captchaToken: 'ct', captchaProvider: 'recaptcha' })
 
@@ -66,7 +66,7 @@ describe('updateEmail', () => {
 
 describe('updatePassword', () => {
   test('POST /identity/v1/update-password with the client id, authenticated', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(
       api.updatePassword({ accessToken: 'at', password: 'new', oldPassword: 'old' })
@@ -81,7 +81,7 @@ describe('updatePassword', () => {
   })
 
   test('with a verification code and no access token', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await api.updatePassword({ phoneNumber: '+33600000000', verificationCode: '1234', password: 'new' })
 
@@ -97,7 +97,7 @@ describe('updatePassword', () => {
 
 describe('updatePhoneNumber', () => {
   test('POST /identity/v1/update-phone-number', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { phone_number: '+33600000000' } }])
+    const api = setup([{ status: 200, body: { phone_number: '+33600000000' } }])
 
     await expect(api.updatePhoneNumber({ accessToken: 'at', phoneNumber: '+33600000000' })).resolves.toEqual({
       phoneNumber: '+33600000000'
@@ -110,7 +110,7 @@ describe('updatePhoneNumber', () => {
 
 describe('updateProfile', () => {
   test('POST /identity/v1/update-profile, custom field and consent keys untouched', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(
       api.updateProfile({
@@ -138,7 +138,7 @@ describe('updateProfile', () => {
 
 describe('sendEmailVerification', () => {
   test('POST /identity/v1/send-email-verification', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { verification_email_sent: true } }])
+    const api = setup([{ status: 200, body: { verification_email_sent: true } }])
 
     await expect(
       api.sendEmailVerification({
@@ -155,7 +155,7 @@ describe('sendEmailVerification', () => {
 
 describe('sendPhoneNumberVerification', () => {
   test('POST /identity/v1/send-phone-number-verification, without a body', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { verification_sms_sent: true } }])
+    const api = setup([{ status: 200, body: { verification_sms_sent: true } }])
 
     await expect(api.sendPhoneNumberVerification({ accessToken: 'at' })).resolves.toEqual({ verificationSmsSent: true })
 
@@ -170,7 +170,7 @@ describe('sendPhoneNumberVerification', () => {
 
 describe('verifyEmail', () => {
   test('POST /identity/v1/verify-email, the access token in the header only', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(
       api.verifyEmail({ accessToken: 'at', email: 'e@x.co', verificationCode: '1234' })
@@ -187,7 +187,7 @@ describe('verifyEmail', () => {
 
 describe('verifyPhoneNumber', () => {
   test('POST /identity/v1/verify-phone-number', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await api.verifyPhoneNumber({ accessToken: 'at', phoneNumber: '+33600000000', verificationCode: '1234' })
 
@@ -198,7 +198,7 @@ describe('verifyPhoneNumber', () => {
 
 describe('unlink', () => {
   test('POST /identity/v1/unlink, keepInLiteProfile in the query under its camelCase name', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { given_name: 'John' } }])
+    const api = setup([{ status: 200, body: { given_name: 'John' } }])
 
     await expect(api.unlink({ accessToken: 'at', identityId: 'i1', keepInLiteProfile: false })).resolves.toEqual({
       givenName: 'John'
@@ -209,7 +209,7 @@ describe('unlink', () => {
   })
 
   test('without keepInLiteProfile, no query string', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(api.unlink({ accessToken: 'at', identityId: 'i1' })).resolves.toBeUndefined()
 
@@ -219,7 +219,7 @@ describe('unlink', () => {
 
 describe('sessionDevices', () => {
   test('list: GET /identity/v1/session-devices, the body as sent', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { session_devices: [{ id: 'g1', token_type: 'RT' }] } }])
+    const api = setup([{ status: 200, body: { session_devices: [{ id: 'g1', token_type: 'RT' }] } }])
 
     await expect(api.sessionDevices.list({ accessToken: 'at' })).resolves.toEqual({
       sessionDevices: [{ id: 'g1', tokenType: 'RT' }]
@@ -233,7 +233,7 @@ describe('sessionDevices', () => {
   })
 
   test('delete: DELETE /identity/v1/session-devices/{id}', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(api.sessionDevices.delete({ accessToken: 'at', id: 'g1' })).resolves.toBeUndefined()
 
@@ -243,7 +243,7 @@ describe('sessionDevices', () => {
 
 describe('forgotPassword', () => {
   test('POST /identity/v1/forgot-password with the client id', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(
       api.forgotPassword({
@@ -266,7 +266,7 @@ describe('forgotPassword', () => {
   })
 
   test('by phone number', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await api.forgotPassword({ phoneNumber: '+33600000000' })
 
@@ -276,7 +276,7 @@ describe('forgotPassword', () => {
 
 describe('accountRecovery', () => {
   test('POST /identity/v1/account-recovery with the client id', async () => {
-    const { api, lastCall } = setup()
+    const api = setup()
 
     await expect(api.accountRecovery({ phoneNumber: '+33600000000' })).resolves.toBeUndefined()
 
@@ -287,7 +287,7 @@ describe('accountRecovery', () => {
 
 describe('signupData', () => {
   test('GET /identity/v1/signup/data with the client id and the token, unauthenticated', async () => {
-    const { api, lastCall } = setup([{ status: 200, body: { given_name: 'John' } }])
+    const api = setup([{ status: 200, body: { given_name: 'John' } }])
 
     await expect(api.signupData({ token: 't' })).resolves.toEqual({ givenName: 'John' })
 
