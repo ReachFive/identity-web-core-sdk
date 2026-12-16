@@ -68,6 +68,7 @@ import type {
   VerifyPhoneNumberParams
 } from './profileClient'
 import ProfileClient from './profileClient'
+import { buildApi } from '../api/build'
 import createUrlParser from './urlParser'
 import type { ResetPasskeysParams } from './webAuthnClient'
 import WebAuthnClient from './webAuthnClient'
@@ -284,8 +285,7 @@ export function createClient(creationConfig: Config): Client {
         oAuthClient
       }),
       profile: new ProfileClient({
-        config,
-        http,
+        api: buildApi(http, { clientId }),
         eventManager
       })
     }

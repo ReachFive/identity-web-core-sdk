@@ -23,7 +23,7 @@ export type UpdateEmailRequest = {
 
 type AccessTokenUpdatePasswordRequest = {
   /** Without a verification code, the API identifies the user by this token: the call fails without it. */
-  accessToken: string
+  accessToken?: string
   password: string
   oldPassword?: string
 }
