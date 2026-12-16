@@ -115,7 +115,7 @@ describe('updateProfile', () => {
         accessToken: 'at',
         redirectUrl: 'https://app.example.com',
         givenName: 'John',
-        customFields: { my_key: 1 },
+        customFields: { myKey: 1 },
         consents: { myConsent: { granted: true, consentType: 'opt-in', date: '2026-01-01T00:00:00Z' } }
       })
     ).resolves.toBeUndefined()
@@ -128,7 +128,7 @@ describe('updateProfile', () => {
     expect(lastCall().body).toEqual({
       redirect_url: 'https://app.example.com',
       given_name: 'John',
-      custom_fields: { my_key: 1 },
+      custom_fields: { myKey: 1 },
       consents: { myConsent: { granted: true, consent_type: 'opt-in', date: '2026-01-01T00:00:00Z' } }
     })
   })

@@ -16,9 +16,11 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
+const require = createRequire(import.meta.url)
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 // The files the documentation and the jsDelivr purge list in RELEASE.md point to. Renaming any of them
@@ -140,6 +142,44 @@ try {
   typecheckApi('from a CommonJS project (node16)', { module: 'node16', moduleResolution: 'node16' })
   typecheckApi('from a bundler project', { module: 'ESNext', moduleResolution: 'bundler' })
   typecheckApi('with the legacy node resolution', { module: 'CommonJS', moduleResolution: 'node10' })
+
+  // Deep imports of the type declarations, as in `@reachfive/identity-core/es/main/oAuthClient`: integrators
+  // (the UI SDK among them) rely on them, so the `exports` map must keep resolving them to the root types.
+  const typecheckDeepImport = (name, compilerOptions) =>
+    step(`deep type imports resolve ${name}`, () => {
+      writeFileSync(
+        join(project, 'deep.ts'),
+        `import type { Client } from '${pkg.name}/es/main/oAuthClient'\nimport type { Client as CjsClient } from '${pkg.name}/cjs/main.js'\nexport type Both = [Client, CjsClient]\n`
+      )
+      const options = { strict: true, noEmit: true, skipLibCheck: false, lib: ['ES2020', 'DOM'], ...compilerOptions }
+      writeFileSync(join(project, 'tsconfig.json'), JSON.stringify({ compilerOptions: options, files: ['deep.ts'] }))
+      run(tsc, ['-p', 'tsconfig.json'], project)
+    })
+  typecheckDeepImport('from a CommonJS project (node16)', { module: 'node16', moduleResolution: 'node16' })
+  typecheckDeepImport('from a bundler project', { module: 'ESNext', moduleResolution: 'bundler' })
+  typecheckDeepImport('with the legacy node resolution', { module: 'CommonJS', moduleResolution: 'node10' })
+
+  // The declarations of the api entry point must promise exactly the values its bundles export: a value
+  // declared but missing would compile and then throw at runtime.
+  const apiValues = ['ApiError', 'createApiClient']
+  step('the api declarations export exactly the runtime values', () => {
+    const runtime = Object.keys(require(join(installed, 'cjs', 'api.js'))).filter((key) => key !== '__esModule')
+    if (runtime.sort().join() !== apiValues.join()) throw new Error(`runtime exports: ${runtime.join(', ')}`)
+    writeFileSync(
+      join(project, 'values.ts'),
+      `import * as api from '${pkg.name}/api'\nexport const values: Record<keyof typeof api, true> = { ${apiValues.map((v) => `${v}: true`).join(', ')} }\n`
+    )
+    const options = {
+      strict: true,
+      noEmit: true,
+      lib: ['ES2020'],
+      types: [],
+      module: 'node16',
+      moduleResolution: 'node16'
+    }
+    writeFileSync(join(project, 'tsconfig.json'), JSON.stringify({ compilerOptions: options, files: ['values.ts'] }))
+    run(tsc, ['-p', 'tsconfig.json'], project)
+  })
 
   step('the <script> bundles load from the installed package', () => {
     run('node', [join(root, 'scripts', 'smoke-umd.cjs')], installed)

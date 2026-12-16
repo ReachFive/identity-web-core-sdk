@@ -26,9 +26,18 @@
       "require": "./cjs/api.js",
       "default": "./es/api.js"
     },
-    "./es/*": "./es/*",
-    "./cjs/*": "./cjs/*",
-    "./umd/*": "./umd/*",
+    "./es/*": {
+      "types": "./es/main.d.ts",
+      "default": "./es/*"
+    },
+    "./cjs/*": {
+      "types": "./es/main.d.ts",
+      "default": "./cjs/*"
+    },
+    "./umd/*": {
+      "types": "./es/main.d.ts",
+      "default": "./umd/*"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {

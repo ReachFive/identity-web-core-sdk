@@ -178,8 +178,9 @@ export default class ProfileClient {
     return this.api.unlink(params)
   }
 
-  updateEmail(params: UpdateEmailParams): Promise<Profile> {
-    return this.api.updateEmail(params)
+  updateEmail({ accessToken, email, redirectUrl, captchaToken, captchaProvider }: UpdateEmailParams): Promise<Profile> {
+    // Callers pass form data spread into the parameters: only the fields of the request may be sent.
+    return this.api.updateEmail({ accessToken, email, redirectUrl, captchaToken, captchaProvider })
   }
 
   updatePhoneNumber(params: UpdatePhoneNumberParams): Promise<Profile> {
